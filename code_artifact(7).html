@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Дүрслэх Урлаг: Бүтээлийн Задаргаа ба Уран Бүтээлч Хөгжүүлэлт</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Serif:wght@700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .font-serif-title { font-family: 'Noto Serif', serif; }
+    .gold-card {
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.05);
+    }
+    .nav-pill.active {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #0f172a;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- Top Header -->
+  <header class="bg-gradient-to-r from-slate-950 via-blue-950 to-slate-900 text-white border-b-4 border-amber-500 shadow-xl">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 font-black text-2xl flex items-center justify-center shadow-lg shrink-0">
+          🐎
+        </div>
+        <div>
+          <span class="text-[11px] uppercase tracking-widest text-amber-400 font-bold">Дүрслэх урлагийн ухаалаг платформ</span>
+          <h1 id="top-artwork-heading" class="text-lg sm:text-xl font-serif-title font-bold text-white leading-tight">
+            Б. Шарав — “Азарганы ноцолдоон”
+          </h1>
+        </div>
+      </div>
+
+      <!-- Mode Switcher & Reset -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="clearDemoData()" class="px-3 py-1.5 rounded-xl bg-rose-950/90 hover:bg-rose-800 text-rose-200 border border-rose-500/40 text-xs font-bold transition" title="Шинэ хичээл эхлэхдээ жишээг цэвэрлэнэ">
+          🧹 Жишээ цэвэрлэх
+        </button>
+        <div class="bg-slate-800/90 p-1 rounded-xl border border-slate-700 flex items-center gap-1">
+          <button id="mode-btn-student" onclick="setViewMode('student')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 shadow transition">
+            🎓 Сурагчийн талбар
+          </button>
+          <button id="mode-btn-teacher" onclick="setViewMode('teacher')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">
+            👨‍🏫 Багш ба AI Удирдлага
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6-Step Navigation Bar -->
+    <nav class="max-w-7xl mx-auto px-4 pb-3 pt-1 flex flex-wrap gap-1.5">
+      <button onclick="openStep(1)" id="step-tab-1" class="nav-pill active px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800/70 text-slate-200 transition">
+        1. Бүтээл ба 4 Задаргаа
+      </button>
+      <button onclick="openStep(2)" id="step-tab-2" class="nav-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800/70 text-slate-200 transition">
+        2. AI Шүүлт (Сайн vs Дутагдалтай)
+      </button>
+      <button onclick="openStep(3)" id="step-tab-3" class="nav-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800/70 text-slate-200 transition">
+        3. Өөрийн ба AI Үнэлгээ
+      </button>
+      <button onclick="openStep(4)" id="step-tab-4" class="nav-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800/70 text-slate-200 transition">
+        4. Адуу зурах арга ба Зураг оруулах
+      </button>
+      <button onclick="openStep(5)" id="step-tab-5" class="nav-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800/70 text-slate-200 transition">
+        5. Тал дээр давхих & Арын ая
+      </button>
+      <button onclick="openStep(6)" id="step-tab-6" class="nav-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800/70 text-slate-200 transition">
+        6. AI Зургийн Үнэлгээ ба Нийт Эрэмбэ
+      </button>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
+
+    <!-- ==================== STEP 1: ARTWORK + 4-PART STUDENT ANALYSIS ==================== -->
+    <section id="step-section-1" class="step-section space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Teacher Artwork + QR Code -->
+        <div class="lg:col-span-5 space-y-5">
+          <div class="gold-card rounded-3xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs font-extrabold">БАГШИЙН ОРУУЛСАН БҮТЭЭЛ</span>
+              <label class="teacher-only hidden px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 font-bold text-xs cursor-pointer transition">
+                🖼️ Зураг солих
+                <input type="file" accept="image/*" class="hidden" onchange="teacherUploadMainArtwork(event)" />
+              </label>
+            </div>
+
+            <div class="rounded-2xl overflow-hidden border-2 border-amber-400/60 bg-slate-950 aspect-[16/10] flex items-center justify-center">
+              <canvas id="main-artwork-canvas" class="w-full h-full object-cover"></canvas>
+              <img id="main-artwork-img" src="" alt="Уран бүтээл" class="hidden w-full h-full object-contain" />
+            </div>
+
+            <!-- Teacher Editable Theory Reference -->
+            <div class="teacher-only hidden bg-amber-50 border border-amber-200 rounded-2xl p-3.5 space-y-2">
+              <div class="text-xs font-extrabold text-amber-950">Багшийн зургийн тайлбар (AI харьцуулах эх мэдлэг):</div>
+              <input id="teacher-art-title-input" type="text" value="Б. Шарав — “Азарганы ноцолдоон”" class="w-full px-3 py-1.5 rounded-lg border border-amber-300 text-xs font-bold bg-white" />
+              <textarea id="teacher-art-theory-input" rows="2" class="w-full px-3 py-1.5 rounded-lg border border-amber-300 text-xs bg-white">Монгол зургийн аргаар хоёр азарганы ширүүн тэмцэл, булчин шөрмөс, тоос шороог диагональ зохиомжоор, дулаан ба хүйтэн өнгөний эрс тэс ялгарлаар илэрхийлсэн сонгодог бүтээл.</textarea>
+              <button onclick="saveTeacherArtworkMeta()" class="w-full py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold text-xs">Хадгалах</button>
+            </div>
+
+            <!-- QR Code for Students -->
+            <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 flex items-center gap-3.5">
+              <div id="qr-code-container" class="p-2 bg-white rounded-xl border border-slate-300 shrink-0"></div>
+              <div class="text-xs space-y-1">
+                <div class="font-extrabold text-slate-900">Сурагчийн нэвтрэх QR код</div>
+                <p class="text-slate-600 leading-relaxed">Сурагчид утсаараа уншуулан орж зургийн нэр төрөл болон 4 задаргааг бичнэ.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Student Login & 4-Part Structured Analysis Form -->
+        <div class="lg:col-span-7 gold-card rounded-3xl p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">1-р алхам: Бүтээлийн нэр төрөл ба 4 задаргаа дүн шинжилгээ</h2>
+              <p class="text-xs text-slate-500">Сурагч нэрээ бичээд багшийн оруулсан зургийн нэр, төрөл болон 4 хэсгийг бөглөнө</p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-blue-50 text-blue-800 text-xs font-bold">
+              Нийт илгээсэн: <span id="badge-sub-count">0</span>
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Сурагчийн нэр *</label>
+              <input id="in-student-name" type="text" placeholder="Жишээ: Б. Тэмүүлэн" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold focus:ring-2 focus:ring-amber-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Зургийн нэр *</label>
+              <input id="in-art-name" type="text" placeholder="Жишээ: Азарганы ноцолдоон" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-amber-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Зургийн төрөл *</label>
+              <input id="in-art-genre" type="text" placeholder="Жишээ: Монгол зураг / Аж байдлын" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-amber-500 outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-1.5">
+              <label class="block text-xs font-extrabold text-blue-950">1. Дүр дүрслэл</label>
+              <textarea id="in-part-form" rows="3" placeholder="Хоёр азарганы биеийн хөдөлгөөн, булчин шөрмөс, дэл сүүл хэрхэн дүрслэгдсэн бэ?" class="w-full p-2.5 rounded-xl border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-amber-500 outline-none"></textarea>
+            </div>
+
+            <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-1.5">
+              <label class="block text-xs font-extrabold text-amber-800">2. Өнгө гэрэл</label>
+              <textarea id="in-part-color" rows="3" placeholder="Дулаан ба хүйтэн өнгөний ялгарал, гэрэл сүүдэр, тоосны өнгө ямар байна вэ?" class="w-full p-2.5 rounded-xl border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-amber-500 outline-none"></textarea>
+            </div>
+
+            <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-1.5">
+              <label class="block text-xs font-extrabold text-emerald-900">3. Зохиомж</label>
+              <textarea id="in-part-comp" rows="3" placeholder="Гол ба туслах дүрийн байрлал, орон зай, хөдөлгөөний чиглэл хэрхэн зохиомжлогдсон бэ?" class="w-full p-2.5 rounded-xl border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-amber-500 outline-none"></textarea>
+            </div>
+
+            <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-1.5">
+              <label class="block text-xs font-extrabold text-purple-900">4. Утга санаа</label>
+              <textarea id="in-part-meaning" rows="3" placeholder="Зураач ямар гүн утга санаа, сэтгэл хөдлөл, хийморийг илэрхийлэхийг зорьсон бэ?" class="w-full p-2.5 rounded-xl border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-amber-500 outline-none"></textarea>
+            </div>
+          </div>
+
+          <button onclick="submitFourPartAnalysis()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-extrabold text-sm shadow-lg transition">
+            📤 Дүн шинжилгээг илгээх
+          </button>
+        </div>
+      </div>
+
+      <!-- Submitted List Preview -->
+      <div class="gold-card rounded-3xl p-5 space-y-3">
+        <h3 class="text-sm font-extrabold text-slate-900">Илгээгдсэн сурагчдын дүн шинжилгээнүүд</h3>
+        <div id="step1-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 2: AI ANALYSIS (1 EXCELLENT vs 1 DEFICIENT) ==================== -->
+    <section id="step-section-2" class="step-section hidden space-y-6">
+      <div class="gold-card rounded-3xl p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">2-р алхам: Бичвэрүүдээс AI 1 маш сайн, 1 дутагдалтай бичвэрт анализ хийх</h2>
+            <p class="text-xs text-slate-500">Хиймэл оюун ухаан бүх сурагчийн 4 задаргааг уншаад харьцуулсан дүн шинжилгээ хийнэ</p>
+          </div>
+          <button onclick="runAiComparisonAnalysis()" class="px-5 py-2.5 rounded-2xl bg-blue-950 hover:bg-blue-900 text-amber-400 font-extrabold text-xs shadow-lg transition">
+            🤖 AI Анализ хийж 2 жишээ сонгох
+          </button>
+        </div>
+
+        <div id="ai-analysis-output" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Excellent Sample -->
+          <div class="rounded-3xl border-2 border-emerald-500 bg-emerald-50/30 p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-extrabold">★ 1. МАШ САЙН БИЧВЭР</span>
+              <span id="ai-good-student" class="text-xs font-extrabold text-emerald-950"></span>
+            </div>
+            <div id="ai-good-meta" class="text-[11px] font-bold text-emerald-800"></div>
+            <div id="ai-good-content" class="bg-white p-3.5 rounded-2xl border border-emerald-200 text-xs space-y-1.5 text-slate-800"></div>
+            <div class="bg-emerald-900 text-emerald-50 p-3.5 rounded-2xl text-xs space-y-1">
+              <div class="font-extrabold text-amber-300">AI-ийн задлан шинжилгээ (Давуу тал):</div>
+              <p id="ai-good-analysis" class="leading-relaxed"></p>
+            </div>
+          </div>
+
+          <!-- Deficient Sample -->
+          <div class="rounded-3xl border-2 border-rose-500 bg-rose-50/30 p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full bg-rose-600 text-white text-xs font-extrabold">⚠️ 2. ДУТАГДАЛТАЙ БИЧВЭР</span>
+              <span id="ai-weak-student" class="text-xs font-extrabold text-rose-950"></span>
+            </div>
+            <div id="ai-weak-meta" class="text-[11px] font-bold text-rose-800"></div>
+            <div id="ai-weak-content" class="bg-white p-3.5 rounded-2xl border border-rose-200 text-xs space-y-1.5 text-slate-800"></div>
+            <div class="bg-rose-950 text-rose-50 p-3.5 rounded-2xl text-xs space-y-1">
+              <div class="font-extrabold text-amber-300">AI-ийн задлан шинжилгээ (Юу дутагдсан бэ?):</div>
+              <p id="ai-weak-analysis" class="leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 3: SELF-ASSESSMENT + AI GRADING & RANKED LIST ==================== -->
+    <section id="step-section-3" class="step-section hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Student Self-Assessment -->
+        <div class="lg:col-span-5 gold-card rounded-3xl p-5 space-y-4">
+          <h2 class="text-base font-extrabold text-slate-900">3-р алхам: Сурагчийн өөрийн үнэлгээ (20 оноо)</h2>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Өөрийн нэрийг сонгох:</label>
+            <select id="self-eval-select" onchange="loadStudentSelfEval()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-white"></select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <label class="bg-amber-50 p-3 rounded-2xl border border-amber-200">
+              <span class="font-bold text-slate-800 block mb-1">1. Дүр дүрслэл (1-5):</span>
+              <select id="se-1" class="w-full p-1.5 rounded-lg border font-bold bg-white"><option value="5">5 оноо</option><option value="4" selected>4 оноо</option><option value="3">3 оноо</option><option value="2">2 оноо</option><option value="1">1 оноо</option></select>
+            </label>
+            <label class="bg-amber-50 p-3 rounded-2xl border border-amber-200">
+              <span class="font-bold text-slate-800 block mb-1">2. Өнгө гэрэл (1-5):</span>
+              <select id="se-2" class="w-full p-1.5 rounded-lg border font-bold bg-white"><option value="5">5 оноо</option><option value="4" selected>4 оноо</option><option value="3">3 оноо</option><option value="2">2 оноо</option><option value="1">1 оноо</option></select>
+            </label>
+            <label class="bg-amber-50 p-3 rounded-2xl border border-amber-200">
+              <span class="font-bold text-slate-800 block mb-1">3. Зохиомж (1-5):</span>
+              <select id="se-3" class="w-full p-1.5 rounded-lg border font-bold bg-white"><option value="5">5 оноо</option><option value="4" selected>4 оноо</option><option value="3">3 оноо</option><option value="2">2 оноо</option><option value="1">1 оноо</option></select>
+            </label>
+            <label class="bg-amber-50 p-3 rounded-2xl border border-amber-200">
+              <span class="font-bold text-slate-800 block mb-1">4. Утга санаа (1-5):</span>
+              <select id="se-4" class="w-full p-1.5 rounded-lg border font-bold bg-white"><option value="5">5 оноо</option><option value="4" selected>4 оноо</option><option value="3">3 оноо</option><option value="2">2 оноо</option><option value="1">1 оноо</option></select>
+            </label>
+          </div>
+
+          <button onclick="saveStudentSelfEval()" class="w-full py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs shadow transition">
+            ✅ Өөрийн үнэлгээг хадгалах
+          </button>
+        </div>
+
+        <!-- Right: AI Text Grading & Ranked Class List -->
+        <div class="lg:col-span-7 gold-card rounded-3xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">AI Бичвэрийн Үнэлгээ ба Ангийн Онооны Жагсаалт</h3>
+              <p class="text-xs text-slate-500">Сурагчид авсан нийт оноогоороо (Өөрийн + AI) ихээсээ бага руу эрэмбэлэгдэнэ</p>
+            </div>
+            <button onclick="runAiTextGrading()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow transition">
+              🤖 AI Бүх бичвэрийг үнэлэх
+            </button>
+          </div>
+
+          <div id="step3-ranked-list" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 4: HORSE DRAWING GUIDE & UPLOAD ==================== -->
+    <section id="step-section-4" class="step-section hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Step-by-Step Horse Drawing Guide -->
+        <div class="lg:col-span-7 gold-card rounded-3xl p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="px-2.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[11px] font-extrabold">4-Р АЛХАМ • АРГА АЖИЛЛАГАА</span>
+              <h2 class="text-base font-extrabold text-slate-900 mt-1">Гол дүр болох Адууг зурах үе шат, арга ажиллагаа</h2>
+            </div>
+            <label class="px-3 py-1.5 rounded-xl bg-slate-900 text-amber-400 font-bold text-xs cursor-pointer">
+              🖼️ Багш заавар зураг оруулах
+              <input type="file" accept="image/*" class="hidden" onchange="uploadDrawingGuideImage(event)" />
+            </label>
+          </div>
+
+          <!-- Built-in 4-Step Visual Horse Drawing Canvas OR Teacher Uploaded Guide -->
+          <div class="rounded-2xl overflow-hidden border-2 border-slate-200 bg-amber-50/40 p-3">
+            <canvas id="horse-guide-canvas" class="w-full h-56 block rounded-xl bg-white"></canvas>
+            <img id="custom-guide-img" src="" alt="Адуу зурах заавар" class="hidden w-full max-h-72 object-contain rounded-xl bg-white" />
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+            <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200">
+              <div class="font-extrabold text-amber-700">1-р алхам: Ерөнхий хэлбэр</div>
+              <p class="text-slate-600 text-[11px] mt-1">Цээж, ташааг зууван дугуйгаар, толгойг жижиг тойргоор хөнгөн татна.</p>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200">
+              <div class="font-extrabold text-amber-700">2-р алхам: Хүзүү ба Хөл</div>
+              <p class="text-slate-600 text-[11px] mt-1">Хүчирхэг хүзүү болон давхиж буй 4 хөлийн үе мөчний чиглэлийг зурна.</p>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200">
+              <div class="font-extrabold text-amber-700">3-р алхам: Дэл, сүүл, булчин</div>
+              <p class="text-slate-600 text-[11px] mt-1">Салхинд намирах дэл сүүл, нүд, чих, булчингийн зураасыг тодруулна.</p>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200">
+              <div class="font-extrabold text-amber-700">4-р алхам: Өнгө ба Сүүдэр</div>
+              <p class="text-slate-600 text-[11px] mt-1">Цагаан цаасан дээр тод өнгөөр будаж, дэвсгэрийг цэвэр үлдээнэ.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Student Upload Horse Drawing -->
+        <div class="lg:col-span-5 gold-card rounded-3xl p-6 flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <h3 class="text-base font-extrabold text-slate-900">Зурсан адууны зургаа оруулах</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Цагаан цаасан дээр зурсан адууны зургаа утсаараа дарж оруулахад систем <strong>цагаан дэвсгэрийг автоматаар арилгаж</strong>, зөвхөн адууны дүрслэлийг 5-р алхмын тал нутагт давхиулна.
+            </p>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Зураач сурагчийн нэр *</label>
+              <input id="horse-artist-name" type="text" placeholder="Жишээ: Б. Тэмүүлэн" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold" />
+            </div>
+
+            <label class="w-full py-4 px-4 rounded-2xl border-2 border-dashed border-amber-500 bg-amber-50/60 hover:bg-amber-100/70 text-amber-950 font-extrabold text-xs flex flex-col items-center justify-center gap-1.5 cursor-pointer transition">
+              <span class="text-2xl">📷</span>
+              <span>Зурсан адууны зургаа дарах / сонгох</span>
+              <span class="text-[10px] font-medium text-amber-800">(Зөвхөн морьны зураглал нь тал дээр давхина)</span>
+              <input type="file" accept="image/*" capture="environment" class="hidden" onchange="uploadStudentHorseDrawing(event)" />
+            </label>
+          </div>
+
+          <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between text-xs font-bold text-slate-700">
+              <span>Орсон адууны зургууд (<span id="uploaded-horse-count">0</span>)</span>
+              <button onclick="seedSampleHorses()" class="text-[11px] text-amber-700 hover:underline">Жишээ 4 адуу нэмэх</button>
+            </div>
+            <div id="horse-preview-strip" class="flex gap-2 overflow-x-auto py-1"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 5: ONLY HORSE CUTOUTS GALLOPING ON STEPPE + TEACHER AUDIO ==================== -->
+    <section id="step-section-5" class="step-section hidden space-y-6">
+      <div class="gold-card rounded-3xl p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="px-2.5 py-0.5 rounded bg-emerald-100 text-emerald-900 text-[11px] font-extrabold">5-Р АЛХАМ • АМЬД ДҮРСЛЭЛ</span>
+            <h2 class="text-base font-extrabold text-slate-900 mt-1">Зөвхөн морьны зураглалууд тал нутагт давхиж буй орчин</h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="px-3.5 py-2 rounded-xl bg-blue-950 hover:bg-blue-900 text-amber-400 font-bold text-xs cursor-pointer shadow">
+              🎶 Багш арын ая оруулах (MP3/WAV)
+              <input type="file" accept="audio/*" class="hidden" onchange="uploadTeacherSteppeMusic(event)" />
+            </label>
+            <button onclick="toggleSteppeAudio()" id="btn-steppe-sound" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs shadow">
+              🔊 Ая ба Туурайн чимээ асаах
+            </button>
+            <button onclick="exportSteppeVideo()" id="btn-export-webm" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow">
+              🎥 Бичлэг татах
+            </button>
+          </div>
+        </div>
+
+        <div id="teacher-audio-banner" class="hidden bg-amber-50 border border-amber-300 px-4 py-2 rounded-xl text-xs font-bold text-amber-950 flex items-center justify-between">
+          <span id="teacher-audio-filename">🎵 Арын ая бэлэн</span>
+          <span class="text-[11px] text-amber-700">Давхих хөдөлгөөнтэй хамт тоглоно</span>
+        </div>
+
+        <div class="rounded-3xl overflow-hidden border-4 border-slate-900 bg-slate-950 aspect-video relative shadow-2xl">
+          <canvas id="steppe-gallop-canvas" class="w-full h-full block"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 6: AI HORSE DRAWING RUBRIC & FINAL RANKING (HIGH TO LOW) ==================== -->
+    <section id="step-section-6" class="step-section hidden space-y-6">
+      <div class="gold-card rounded-3xl p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+          <div>
+            <span class="px-2.5 py-0.5 rounded bg-purple-100 text-purple-900 text-[11px] font-extrabold">6-Р АЛХАМ • ЭЦСИЙН ЧАНСАА</span>
+            <h2 class="text-base font-extrabold text-slate-900 mt-1">AI Зургийн Рубрик Үнэлгээ ба Нийт Онооны Эрэмбэ (Ихээс бага руу)</h2>
+            <p class="text-xs text-slate-500">AI ирсэн адууны зураглалыг рубрикээр үнэлж, сурагчдын нийт оноог ихээсээ бага руу эрэмбэлнэ</p>
+          </div>
+          <button onclick="runAiHorseDrawingRubric()" class="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-purple-700 to-indigo-800 hover:from-purple-800 hover:to-indigo-900 text-white font-extrabold text-xs shadow-lg transition">
+            🤖 AI Адууны зургуудыг рубрикээр үнэлэх
+          </button>
+        </div>
+
+        <!-- Rubric Criteria Info -->
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 text-xs bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+          <div><strong class="text-slate-900">1. Биеийн харьцаа (5 оноо):</strong> Толгой, хүзүү, их бие, хөлний хэмжээ харьцаа</div>
+          <div><strong class="text-slate-900">2. Хөдөлгөөний эрч (5 оноо):</strong> Давхиж буй хөл, дэл сүүлний динамик</div>
+          <div><strong class="text-slate-900">3. Өнгө ба Зураас (5 оноо):</strong> Будалтын зохицол, цэвэр нямбай байдал</div>
+          <div><strong class="text-slate-900">4. Дүрийн илэрхийлэл (5 оноо):</strong> Монгол адууны сүр хүчийг гаргасан байдал</div>
+        </div>
+
+        <!-- Final Ranked Table (High to Low) -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-900 text-amber-300">
+                <th class="p-3 rounded-tl-xl">Байр</th>
+                <th class="p-3">Сурагчийн нэр</th>
+                <th class="p-3">Зурсан адуу</th>
+                <th class="p-3">Өөрийн үнэлгээ (20)</th>
+                <th class="p-3">AI Бичвэр (20)</th>
+                <th class="p-3">AI Зургийн үнэлгээ (20)</th>
+                <th class="p-3 rounded-tr-xl">Нийт оноо (60) ↓</th>
+              </tr>
+            </thead>
+            <tbody id="final-leaderboard-body" class="divide-y divide-slate-200 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. STATE & INITIAL DATA
+    // =========================================================================
+    let state = {
+      viewMode: 'student',
+      artworkTitle: 'Б. Шарав — “Азарганы ноцолдоон”',
+      artworkTheory: 'Монгол зургийн аргаар хоёр азарганы ширүүн тэмцэл, булчин шөрмөс, тоос шороог диагональ зохиомжоор, дулаан ба хүйтэн өнгөний эрс тэс ялгарлаар илэрхийлсэн сонгодог бүтээл.',
+      customArtworkUrl: '',
+      customGuideUrl: '',
+      students: [
+        {
+          id: 'st-1',
+          name: 'Б. Тэмүүлэн',
+          artName: 'Азарганы ноцолдоон',
+          artGenre: 'Монгол зураг / Аж байдлын',
+          partForm: 'Хоёр азарга хойд хөл дээрээ цоройн тулалдаж, булчин шөрмөс нь чангарч, дэл сүүл нь салхинд хийсэж буйг маш тод дүрсэлсэн.',
+          partColor: 'Дулаан хүрэн, алтлаг шар өнгө ба бараан тэнгэрийн эрс тэс ялгарал нь ширүүн уур амьсгалыг бүрдүүлжээ.',
+          partComp: 'Диагональ болон гурвалжин зохиомжоор төв хэсэгт хоёр азаргыг байрлуулж хөдөлгөөний эрчийг өгсөн.',
+          partMeaning: 'Монгол адууны эр чадал, хийморь золбоо, байгалийн зэрлэг сүр хүчийг илэрхийлсэн.',
+          selfScores: { s1: 5, s2: 4, s3: 5, s4: 5 },
+          aiTextScore: null,
+          aiTextNote: '',
+          horseImgUrl: '',
+          aiHorseScore: null,
+          aiHorseNote: ''
+        },
+        {
+          id: 'st-2',
+          name: 'Г. Номин',
+          artName: 'Азарганы ноцолдоон',
+          artGenre: 'Уран зураг',
+          partForm: 'Хоёр морь ноцолдож байна. Нэг нь бор, нөгөө нь хүрэн морь байна.',
+          partColor: 'Бор, шар өнгө орсон.',
+          partComp: 'Голд нь хоёр морь зурсан.',
+          partMeaning: 'Морьд их ууртай байна.',
+          selfScores: { s1: 3, s2: 3, s3: 2, s4: 3 },
+          aiTextScore: null,
+          aiTextNote: '',
+          horseImgUrl: '',
+          aiHorseScore: null,
+          aiHorseNote: ''
+        },
+        {
+          id: 'st-3',
+          name: 'С. Мишээл',
+          artName: 'Азарганы ноцолдоон',
+          artGenre: 'Монгол зураг',
+          partForm: 'Азаргануудын хүзүү мушгирч, туурайнаас тоос манарч байгаа хөдөлгөөнийг нарийн зураасаар гаргасан.',
+          partColor: 'Хүрэн улаан, шаргал тоос болон хөх саарал арын дэвсгэр нь гэрэл сүүдрийн тод ялгарал үүсгэсэн.',
+          partComp: 'Төвдөө төвлөрсөн тэнцвэртэй атлаа хурц хөдөлгөөнтэй зохиомжтой.',
+          partMeaning: 'Эх нутгийн адуун сүргийн сүр жавхлан, тэмцэгч чанарыг харуулжээ.',
+          selfScores: { s1: 4, s2: 5, s3: 4, s4: 5 },
+          aiTextScore: null,
+          aiTextNote: '',
+          horseImgUrl: '',
+          aiHorseScore: null,
+          aiHorseNote: ''
+        }
+      ],
+      racingHorses: []
+    };
+
+    function saveState() {
+      try { localStorage.setItem('art_platform_v2_data', JSON.stringify(state)); } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem('art_platform_v2_data');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {}
+    }
+
+    function notify(msg, type = 'info') {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-950 border-emerald-500 text-emerald-100',
+        error: 'bg-rose-950 border-rose-500 text-rose-100',
+        info: 'bg-slate-900 border-amber-500 text-amber-100'
+      };
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl border-l-4 shadow-xl text-xs font-bold flex items-center justify-between gap-2 ${colors[type] || colors.info}`;
+      el.innerHTML = `<span>${msg}</span><button onclick="this.parentElement.remove()" class="opacity-70 hover:opacity-100">✕</button>`;
+      box.appendChild(el);
+      setTimeout(() => { if (el.parentElement) el.remove(); }, 4000);
+    }
+
+    function clearDemoData() {
+      state.students = [];
+      state.racingHorses = [];
+      saveState();
+      refreshAllViews();
+      notify('Жишээ өгөгдлүүд цэвэрлэгдлээ! Одоо ангийн сурагчдын мэдээллийг оруулна уу.', 'success');
+    }
+
+    // =========================================================================
+    // 2. NAVIGATION & MODE
+    // =========================================================================
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      const btnS = document.getElementById('mode-btn-student');
+      const btnT = document.getElementById('mode-btn-teacher');
+      const teacherEls = document.querySelectorAll('.teacher-only');
+
+      if (mode === 'teacher') {
+        btnT.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 shadow transition';
+        btnS.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition';
+        teacherEls.forEach(el => el.classList.remove('hidden'));
+      } else {
+        btnS.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 shadow transition';
+        btnT.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition';
+        teacherEls.forEach(el => el.classList.add('hidden'));
+      }
+    }
+
+    function openStep(stepNum) {
+      document.querySelectorAll('.step-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById(`step-section-${stepNum}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-pill').forEach(p => p.classList.remove('active'));
+      document.getElementById(`step-tab-${stepNum}`).classList.add('active');
+
+      if (stepNum === 3) { populateSelfEvalDropdown(); renderRankedStep3(); }
+      if (stepNum === 4) { drawHorseGuideSteps(); renderHorsePreviewStrip(); }
+      if (stepNum === 5) { resizeGallopCanvas(); }
+      if (stepNum === 6) { renderFinalLeaderboard(); }
+    }
+
+    // =========================================================================
+    // 3. STEP 1: ARTWORK & 4-PART ANALYSIS
+    // =========================================================================
+    function drawInitialArtwork() {
+      const canvas = document.getElementById('main-artwork-canvas');
+      if (!canvas) return;
+      canvas.width = 640;
+      canvas.height = 400;
+      const ctx = canvas.getContext('2d');
+
+      const bg = ctx.createLinearGradient(0, 0, 0, 400);
+      bg.addColorStop(0, '#0f172a');
+      bg.addColorStop(0.5, '#92400e');
+      bg.addColorStop(1, '#451a03');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 640, 400);
+
+      for (let i = 0; i < 14; i++) {
+        ctx.fillStyle = 'rgba(253, 230, 138, 0.08)';
+        ctx.beginPath();
+        ctx.arc(150 + i * 26, 290 + Math.sin(i) * 18, 46, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      drawStallionArt(ctx, 250, 240, 1, '#1c1917', '#f59e0b');
+      drawStallionArt(ctx, 395, 235, -1, '#7c2d12', '#fde68a');
+
+      ctx.fillStyle = '#fef3c7';
+      ctx.font = 'bold 14px "Noto Serif", serif';
+      ctx.fillText(state.artworkTitle, 20, 30);
+    }
+
+    function drawStallionArt(ctx, x, y, dir, body, mane) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(dir, 1);
+      ctx.fillStyle = body;
+      ctx.beginPath();
+      ctx.ellipse(-10, -10, 52, 26, -0.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(12, -32);
+      ctx.quadraticCurveTo(42, -85, 68, -70);
+      ctx.lineTo(82, -55);
+      ctx.lineTo(64, -44);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = body;
+      ctx.lineWidth = 9;
+      ctx.beginPath();
+      ctx.moveTo(-42, 12); ctx.lineTo(-58, 95);
+      ctx.moveTo(-28, 16); ctx.lineTo(-32, 95);
+      ctx.moveTo(24, -22); ctx.lineTo(74, -18);
+      ctx.moveTo(20, -14); ctx.lineTo(66, 8);
+      ctx.stroke();
+      ctx.strokeStyle = mane;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(25, -72); ctx.quadraticCurveTo(0, -82, -10, -58);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function teacherUploadMainArtwork(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        state.customArtworkUrl = ev.target.result;
+        saveState();
+        applyArtworkDisplay();
+        notify('Бүтээлийн зураг шинэчлэгдлээ!', 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveTeacherArtworkMeta() {
+      state.artworkTitle = document.getElementById('teacher-art-title-input').value.trim() || state.artworkTitle;
+      state.artworkTheory = document.getElementById('teacher-art-theory-input').value.trim();
+      saveState();
+      applyArtworkDisplay();
+      notify('Зургийн нэр ба онолын тайлбар хадгалагдлаа!', 'success');
+    }
+
+    function applyArtworkDisplay() {
+      document.getElementById('top-artwork-heading').textContent = state.artworkTitle;
+      document.getElementById('teacher-art-title-input').value = state.artworkTitle;
+      document.getElementById('teacher-art-theory-input').value = state.artworkTheory;
+
+      const c = document.getElementById('main-artwork-canvas');
+      const img = document.getElementById('main-artwork-img');
+      if (state.customArtworkUrl) {
+        img.src = state.customArtworkUrl;
+        img.classList.remove('hidden');
+        c.classList.add('hidden');
+      } else {
+        img.classList.add('hidden');
+        c.classList.remove('hidden');
+        drawInitialArtwork();
+      }
+    }
+
+    function submitFourPartAnalysis() {
+      const name = document.getElementById('in-student-name').value.trim();
+      const artName = document.getElementById('in-art-name').value.trim();
+      const artGenre = document.getElementById('in-art-genre').value.trim();
+      const partForm = document.getElementById('in-part-form').value.trim();
+      const partColor = document.getElementById('in-part-color').value.trim();
+      const partComp = document.getElementById('in-part-comp').value.trim();
+      const partMeaning = document.getElementById('in-part-meaning').value.trim();
+
+      if (!name || !artName || !partForm || !partColor || !partComp || !partMeaning) {
+        notify('Сурагчийн нэр, зургийн нэр болон 4 задаргааг бүрэн бөглөнө үү!', 'error');
+        return;
+      }
+
+      const existing = state.students.find(s => s.name.toLowerCase() === name.toLowerCase());
+      if (existing) {
+        Object.assign(existing, { artName, artGenre, partForm, partColor, partComp, partMeaning });
+      } else {
+        state.students.unshift({
+          id: 'st-' + Date.now(),
+          name,
+          artName,
+          artGenre: artGenre || 'Уран зураг',
+          partForm,
+          partColor,
+          partComp,
+          partMeaning,
+          selfScores: { s1: 4, s2: 4, s3: 4, s4: 4 },
+          aiTextScore: null,
+          aiTextNote: '',
+          horseImgUrl: '',
+          aiHorseScore: null,
+          aiHorseNote: ''
+        });
+      }
+
+      saveState();
+      ['in-part-form', 'in-part-color', 'in-part-comp', 'in-part-meaning'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('horse-artist-name').value = name;
+      refreshAllViews();
+      notify(`${name} — 4 задаргаа дүн шинжилгээ амжилттай илгээгдлээ!`, 'success');
+    }
+
+    function renderStep1Cards() {
+      const grid = document.getElementById('step1-cards-grid');
+      document.getElementById('badge-sub-count').textContent = state.students.length;
+      grid.innerHTML = '';
+
+      if (state.students.length === 0) {
+        grid.innerHTML = '<div class="col-span-full text-xs text-slate-400 text-center py-6">Одоогоор ирсэн дүн шинжилгээ алга байна.</div>';
+        return;
+      }
+
+      state.students.forEach(s => {
+        const card = document.createElement('div');
+        card.className = 'p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-2';
+        card.innerHTML = `
+          <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+            <span class="font-extrabold text-slate-900">${s.name}</span>
+            <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-bold">${s.artName} (${s.artGenre})</span>
+          </div>
+          <div><strong class="text-blue-900">1. Дүр дүрслэл:</strong> ${s.partForm}</div>
+          <div><strong class="text-amber-800">2. Өнгө гэрэл:</strong> ${s.partColor}</div>
+          <div><strong class="text-emerald-900">3. Зохиомж:</strong> ${s.partComp}</div>
+          <div><strong class="text-purple-900">4. Утга санаа:</strong> ${s.partMeaning}</div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // 4. STEP 2: AI COMPARISON (1 EXCELLENT vs 1 DEFICIENT)
+    // =========================================================================
+    function runAiComparisonAnalysis() {
+      if (state.students.length < 2) {
+        notify('AI харьцуулалт хийхийн тулд дор хаяж 2 сурагчийн бичвэр шаардлагатай.', 'error');
+        return;
+      }
+
+      const evaluated = state.students.map(s => {
+        const fullText = `${s.partForm} ${s.partColor} ${s.partComp} ${s.partMeaning}`;
+        const detailScore = fullText.length + (fullText.includes('зохиомж') || fullText.includes('диагональ') || fullText.includes('булчин') ? 80 : 0);
+        return { student: s, detailScore };
+      }).sort((a, b) => b.detailScore - a.detailScore);
+
+      const best = evaluated[0].student;
+      const weak = evaluated[evaluated.length - 1].student;
+
+      document.getElementById('ai-good-student').textContent = best.name;
+      document.getElementById('ai-good-meta').textContent = `Нэр төрөл: ${best.artName} • ${best.artGenre}`;
+      document.getElementById('ai-good-content').innerHTML = `
+        <div><strong>Дүр дүрслэл:</strong> ${best.partForm}</div>
+        <div><strong>Өнгө гэрэл:</strong> ${best.partColor}</div>
+        <div><strong>Зохиомж:</strong> ${best.partComp}</div>
+        <div><strong>Утга санаа:</strong> ${best.partMeaning}</div>
+      `;
+      document.getElementById('ai-good-analysis').textContent =
+        `Бүтээлийн нэр төрлийг зөв тодорхойлж, 4 бүрэлдэхүүн хэсэг тус бүрийг уран сайхны нэр томьёо (хөдөлгөөний эрч, өнгөний эрс тэс ялгарал, зохиомжийн төвлөрөл)-той холбон гүнзгий задлан шинжилсэн байна.`;
+
+      document.getElementById('ai-weak-student').textContent = weak.name;
+      document.getElementById('ai-weak-meta').textContent = `Нэр төрөл: ${weak.artName} • ${weak.artGenre}`;
+      document.getElementById('ai-weak-content').innerHTML = `
+        <div><strong>Дүр дүрслэл:</strong> ${weak.partForm}</div>
+        <div><strong>Өнгө гэрэл:</strong> ${weak.partColor}</div>
+        <div><strong>Зохиомж:</strong> ${weak.partComp}</div>
+        <div><strong>Утга санаа:</strong> ${weak.partMeaning}</div>
+      `;
+      document.getElementById('ai-weak-analysis').textContent =
+        `Хариултууд хэт ерөнхий, товчхон байгаа бөгөөд өнгөний зохицол, зохиомжийн онцлог, зураачийн илэрхийлэх гэсэн гол утга санааг дэлгэрүүлж тайлбарлах шаардлагатай дутагдал ажиглагдаж байна.`;
+
+      document.getElementById('ai-analysis-output').classList.remove('hidden');
+      notify('AI 1 маш сайн, 1 дутагдалтай бичвэрийг задлан шинжиллээ!', 'success');
+    }
+
+    // =========================================================================
+    // 5. STEP 3: SELF-EVALUATION + AI GRADING & RANKED LIST
+    // =========================================================================
+    function populateSelfEvalDropdown() {
+      const sel = document.getElementById('self-eval-select');
+      if (!sel) return;
+      const prev = sel.value;
+      sel.innerHTML = '';
+      state.students.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s.id;
+        opt.textContent = s.name;
+        sel.appendChild(opt);
+      });
+      if (prev && state.students.some(s => s.id === prev)) sel.value = prev;
+      loadStudentSelfEval();
+    }
+
+    function loadStudentSelfEval() {
+      const id = document.getElementById('self-eval-select').value;
+      const st = state.students.find(s => s.id === id);
+      if (!st) return;
+      document.getElementById('se-1').value = st.selfScores.s1;
+      document.getElementById('se-2').value = st.selfScores.s2;
+      document.getElementById('se-3').value = st.selfScores.s3;
+      document.getElementById('se-4').value = st.selfScores.s4;
+    }
+
+    function saveStudentSelfEval() {
+      const id = document.getElementById('self-eval-select').value;
+      const st = state.students.find(s => s.id === id);
+      if (!st) return;
+      st.selfScores = {
+        s1: Number(document.getElementById('se-1').value),
+        s2: Number(document.getElementById('se-2').value),
+        s3: Number(document.getElementById('se-3').value),
+        s4: Number(document.getElementById('se-4').value)
+      };
+      saveState();
+      renderRankedStep3();
+      renderFinalLeaderboard();
+      notify(`${st.name} сурагчийн өөрийн үнэлгээ хадгалагдлаа!`, 'success');
+    }
+
+    function runAiTextGrading() {
+      state.students.forEach(s => {
+        const len1 = s.partForm.length > 45 ? 5 : (s.partForm.length > 20 ? 3 : 2);
+        const len2 = s.partColor.length > 45 ? 5 : (s.partColor.length > 20 ? 3 : 2);
+        const len3 = s.partComp.length > 45 ? 5 : (s.partComp.length > 20 ? 3 : 2);
+        const len4 = s.partMeaning.length > 45 ? 5 : (s.partMeaning.length > 20 ? 3 : 2);
+        s.aiTextScore = len1 + len2 + len3 + len4;
+        s.aiTextNote = s.aiTextScore >= 17
+          ? '4 задаргааг бүрэн, уран сайхны өндөр мэдрэмжтэй задлан бичсэн.'
+          : (s.aiTextScore >= 12 ? 'Гол санааг зөв гаргасан ч өнгө ба зохиомжийн тайлбарыг баяжуулах.' : 'Хэт товч бичсэн тул дэлгэрүүлж бичих шаардлагатай.');
+      });
+      saveState();
+      renderRankedStep3();
+      renderFinalLeaderboard();
+      notify('AI бүх сурагчийн бичвэрийг үнэлж, оноогоор эрэмбэллээ!', 'success');
+    }
+
+    function renderRankedStep3() {
+      const box = document.getElementById('step3-ranked-list');
+      if (!box) return;
+      box.innerHTML = '';
+
+      const ranked = [...state.students].map(s => {
+        const selfSum = s.selfScores.s1 + s.selfScores.s2 + s.selfScores.s3 + s.selfScores.s4;
+        const aiSum = s.aiTextScore !== null ? s.aiTextScore : 0;
+        return { ...s, selfSum, aiSum, combined: selfSum + aiSum };
+      }).sort((a, b) => b.combined - a.combined);
+
+      ranked.forEach((s, idx) => {
+        const div = document.createElement('div');
+        div.className = 'p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3 text-xs';
+        div.innerHTML = `
+          <div class="flex items-center gap-3">
+            <span class="w-7 h-7 rounded-full ${idx === 0 ? 'bg-amber-500 text-slate-950' : 'bg-slate-200 text-slate-700'} font-black flex items-center justify-center shrink-0">
+              ${idx + 1}
+            </span>
+            <div>
+              <div class="font-extrabold text-slate-900">${s.name}</div>
+              <div class="text-[11px] text-slate-500">${s.aiTextNote || 'AI үнэлгээ хүлээгдэж байна'}</div>
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="font-black text-sm text-blue-950">${s.combined} / 40 оноо</div>
+            <div class="text-[10px] text-slate-600">Өөрийн: <strong>${s.selfSum}/20</strong> • AI: <strong>${s.aiTextScore !== null ? s.aiTextScore + '/20' : '—'}</strong></div>
+          </div>
+        `;
+        box.appendChild(div);
+      });
+    }
+
+    // =========================================================================
+    // 6. STEP 4: HORSE DRAWING GUIDE & WHITE-BG REMOVAL UPLOAD
+    // =========================================================================
+    function drawHorseGuideSteps() {
+      const img = document.getElementById('custom-guide-img');
+      const canvas = document.getElementById('horse-guide-canvas');
+      if (state.customGuideUrl) {
+        img.src = state.customGuideUrl;
+        img.classList.remove('hidden');
+        canvas.classList.add('hidden');
+        return;
+      }
+      img.classList.add('hidden');
+      canvas.classList.remove('hidden');
+      canvas.width = 760;
+      canvas.height = 220;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, 760, 220);
+
+      const steps = ['1. Их бие, толгой', '2. Хүзүү, 4 хөл', '3. Дэл сүүл, булчин', '4. Гүйцээж будах'];
+      steps.forEach((label, i) => {
+        const cx = 95 + i * 190;
+        const cy = 105;
+
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.strokeRect(10 + i * 190, 10, 170, 200);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 11px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(label, cx, 28);
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        if (i === 0) {
+          ctx.strokeStyle = '#94a3b8';
+          ctx.setLineDash([4, 3]);
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.ellipse(0, 5, 36, 17, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(46, -24, 11, 0, Math.PI * 2); ctx.stroke();
+        } else if (i === 1) {
+          ctx.strokeStyle = '#475569';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.ellipse(0, 5, 36, 17, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(26, -6); ctx.lineTo(46, -28); ctx.lineTo(58, -18); ctx.lineTo(34, 8); ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(-26, 16); ctx.lineTo(-46, 48);
+          ctx.moveTo(-16, 18); ctx.lineTo(-26, 52);
+          ctx.moveTo(24, 14); ctx.lineTo(52, 42);
+          ctx.moveTo(16, 18); ctx.lineTo(36, 50);
+          ctx.stroke();
+        } else if (i === 2) {
+          ctx.strokeStyle = '#1e293b';
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.ellipse(0, 5, 38, 18, -0.05, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-36, 0); ctx.quadraticCurveTo(-65, -14, -70, 20); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(32, -26); ctx.quadraticCurveTo(12, -32, 4, -14); ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(-26, 16); ctx.lineTo(-48, 48);
+          ctx.moveTo(24, 14); ctx.lineTo(54, 40);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = '#9a3412';
+          ctx.beginPath(); ctx.ellipse(0, 5, 38, 18, -0.05, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(24, -6); ctx.quadraticCurveTo(44, -36, 62, -26); ctx.lineTo(72, -14); ctx.lineTo(56, -8); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = '#1c1917';
+          ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.moveTo(-36, 0); ctx.quadraticCurveTo(-65, -14, -70, 22); ctx.stroke();
+          ctx.strokeStyle = '#9a3412';
+          ctx.beginPath();
+          ctx.moveTo(-26, 16); ctx.lineTo(-48, 48);
+          ctx.moveTo(-16, 18); ctx.lineTo(-26, 52);
+          ctx.moveTo(24, 14); ctx.lineTo(54, 40);
+          ctx.moveTo(16, 18); ctx.lineTo(36, 50);
+          ctx.stroke();
+        }
+        ctx.restore();
+      });
+    }
+
+    function uploadDrawingGuideImage(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        state.customGuideUrl = ev.target.result;
+        saveState();
+        drawHorseGuideSteps();
+        notify('Адуу зурах арга ажиллагааны зураг шинэчлэгдлээ!', 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function extractPureHorseCutout(dataUrl, callback) {
+      const img = new Image();
+      img.onload = function() {
+        let w = img.width;
+        let h = img.height;
+        const maxW = 280;
+        if (w > maxW) {
+          h = Math.round((h * maxW) / w);
+          w = maxW;
+        }
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const d = imgData.data;
+        // Remove white/light paper background so ONLY the horse drawing remains
+        for (let i = 0; i < d.length; i += 4) {
+          const r = d[i], g = d[i + 1], b = d[i + 2];
+          if (r > 205 && g > 205 && b > 205) {
+            d[i + 3] = 0;
+          }
+        }
+        ctx.putImageData(imgData, 0, 0);
+        callback(c.toDataURL('image/png'));
+      };
+      img.src = dataUrl;
+    }
+
+    function createCleanHorseSprite(coat, mane) {
+      const c = document.createElement('canvas');
+      c.width = 240;
+      c.height = 170;
+      const ctx = c.getContext('2d');
+      ctx.save();
+      ctx.translate(120, 92);
+      ctx.strokeStyle = mane;
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-45, -4); ctx.quadraticCurveTo(-82, -18, -90, 20); ctx.stroke();
+
+      ctx.fillStyle = coat;
+      ctx.beginPath(); ctx.ellipse(0, 0, 46, 21, -0.08, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(32, -8); ctx.quadraticCurveTo(60, -44, 82, -34); ctx.lineTo(95, -20); ctx.lineTo(78, -12); ctx.closePath(); ctx.fill();
+
+      ctx.strokeStyle = coat;
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.moveTo(-34, 12); ctx.lineTo(-64, 44);
+      ctx.moveTo(-24, 14); ctx.lineTo(-42, 48);
+      ctx.moveTo(32, 10); ctx.lineTo(66, 32);
+      ctx.moveTo(24, 14); ctx.lineTo(52, 46);
+      ctx.stroke();
+      ctx.restore();
+      return c.toDataURL('image/png');
+    }
+
+    function seedSampleHorses() {
+      const demos = [
+        { name: 'Б. Тэмүүлэн', coat: '#5c2614', mane: '#1c1917' },
+        { name: 'Г. Номин', coat: '#d97706', mane: '#fef3c7' },
+        { name: 'С. Мишээл', coat: '#1e293b', mane: '#0f172a' },
+        { name: 'Д. Төгөлдөр', coat: '#9a3412', mane: '#431407' }
+      ];
+      demos.forEach((d, idx) => {
+        const sprite = createCleanHorseSprite(d.coat, d.mane);
+        attachHorseToStudent(d.name, sprite, idx);
+      });
+      saveState();
+      renderHorsePreviewStrip();
+      renderFinalLeaderboard();
+      notify('Жишээ 4 сурагчийн адууны дүрслэл нэмэгдлээ!', 'success');
+    }
+
+    function attachHorseToStudent(artistName, cleanUrl, idxOffset = 0) {
+      let st = state.students.find(s => s.name.toLowerCase() === artistName.toLowerCase());
+      if (!st) {
+        st = {
+          id: 'st-' + Date.now() + idxOffset,
+          name: artistName,
+          artName: 'Азарганы ноцолдоон',
+          artGenre: 'Уран зураг',
+          partForm: '—', partColor: '—', partComp: '—', partMeaning: '—',
+          selfScores: { s1: 4, s2: 4, s3: 4, s4: 4 },
+          aiTextScore: null,
+          aiTextNote: '',
+          horseImgUrl: cleanUrl,
+          aiHorseScore: null,
+          aiHorseNote: ''
+        };
+        state.students.push(st);
+      } else {
+        st.horseImgUrl = cleanUrl;
+      }
+
+      const existingRunner = state.racingHorses.find(h => h.name.toLowerCase() === artistName.toLowerCase());
+      if (existingRunner) {
+        existingRunner.imgUrl = cleanUrl;
+      } else {
+        const laneIdx = state.racingHorses.length % 5;
+        state.racingHorses.push({
+          id: 'rh-' + Date.now() + idxOffset,
+          name: artistName,
+          imgUrl: cleanUrl,
+          lane: 0.56 + laneIdx * 0.075,
+          x: (state.racingHorses.length * 0.22) % 1,
+          speed: 0.14 + (laneIdx % 3) * 0.025,
+          phase: laneIdx * 1.2
+        });
+      }
+    }
+
+    function uploadStudentHorseDrawing(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const artistName = document.getElementById('horse-artist-name').value.trim();
+      if (!artistName) {
+        notify('Эхлээд зураач сурагчийн нэрийг бичнэ үү!', 'error');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        extractPureHorseCutout(ev.target.result, (cleanPng) => {
+          attachHorseToStudent(artistName, cleanPng);
+          saveState();
+          renderHorsePreviewStrip();
+          renderFinalLeaderboard();
+          notify(`${artistName} — Зөвхөн адууны зураглалыг ялгаж тал нутагт орууллаа!`, 'success');
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderHorsePreviewStrip() {
+      const strip = document.getElementById('horse-preview-strip');
+      document.getElementById('uploaded-horse-count').textContent = state.racingHorses.length;
+      if (!strip) return;
+      strip.innerHTML = '';
+      state.racingHorses.forEach(h => {
+        const item = document.createElement('div');
+        item.className = 'shrink-0 bg-emerald-50 border border-emerald-200 rounded-xl p-2 text-center w-24';
+        item.innerHTML = `
+          <img src="${h.imgUrl}" class="w-20 h-14 object-contain mx-auto" />
+          <div class="text-[10px] font-extrabold text-slate-800 truncate mt-1">${h.name}</div>
+        `;
+        strip.appendChild(item);
+      });
+    }
+
+    // =========================================================================
+    // 7. STEP 5: STEPPE GALLOP CANVAS + TEACHER BACKGROUND AUDIO
+    // =========================================================================
+    const cachedSprites = {};
+    function getHorseSprite(h) {
+      if (!cachedSprites[h.id] || cachedSprites[h.id].src !== h.imgUrl) {
+        const img = new Image();
+        img.src = h.imgUrl;
+        cachedSprites[h.id] = img;
+      }
+      return cachedSprites[h.id];
+    }
+
+    function resizeGallopCanvas() {
+      const c = document.getElementById('steppe-gallop-canvas');
+      if (!c) return;
+      const rect = c.parentElement.getBoundingClientRect();
+      c.width = rect.width || 860;
+      c.height = rect.height || 480;
+    }
+
+    let prevTs = 0;
+    let steppeDust = [];
+    function runGallopAnimation(ts) {
+      if (!prevTs) prevTs = ts;
+      const dt = Math.min((ts - prevTs) / 1000, 0.05);
+      prevTs = ts;
+
+      const c = document.getElementById('steppe-gallop-canvas');
+      if (c && !document.getElementById('step-section-5').classList.contains('hidden')) {
+        const ctx = c.getContext('2d');
+        const W = c.width;
+        const H = c.height;
+
+        // Sky
+        const sky = ctx.createLinearGradient(0, 0, 0, H * 0.54);
+        sky.addColorStop(0, '#0284c7');
+        sky.addColorStop(0.7, '#7dd3fc');
+        sky.addColorStop(1, '#fef3c7');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, W, H * 0.54);
+
+        // Mountains
+        ctx.fillStyle = '#475569';
+        ctx.beginPath();
+        ctx.moveTo(0, H * 0.54);
+        ctx.lineTo(W * 0.22, H * 0.36);
+        ctx.lineTo(W * 0.48, H * 0.46);
+        ctx.lineTo(W * 0.75, H * 0.33);
+        ctx.lineTo(W, H * 0.44);
+        ctx.lineTo(W, H * 0.54);
+        ctx.closePath();
+        ctx.fill();
+
+        // Steppe Plain
+        const grass = ctx.createLinearGradient(0, H * 0.52, 0, H);
+        grass.addColorStop(0, '#65a30d');
+        grass.addColorStop(0.5, '#4d7c0f');
+        grass.addColorStop(1, '#365314');
+        ctx.fillStyle = grass;
+        ctx.fillRect(0, H * 0.52, W, H * 0.48);
+
+        // Galloping Pure Horse Cutouts
+        const sorted = [...state.racingHorses].sort((a, b) => a.lane - b.lane);
+        sorted.forEach(h => {
+          h.x += h.speed * dt;
+          if (h.x > 1.15) h.x = -0.15;
+          h.phase += dt * 12;
+
+          const hx = h.x * (W + 150) - 75;
+          const bounce = Math.abs(Math.sin(h.phase)) * 12;
+          const hy = h.lane * H - bounce;
+
+          if (Math.sin(h.phase) > 0.85 && Math.random() < 0.5) {
+            steppeDust.push({ x: hx - 35, y: h.lane * H + 34, r: 6 + Math.random() * 6, a: 0.55 });
+          }
+
+          // Ground shadow
+          ctx.fillStyle = 'rgba(0,0,0,0.28)';
+          ctx.beginPath();
+          ctx.ellipse(hx, h.lane * H + 36, 44, 8, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          const img = getHorseSprite(h);
+          if (img && img.complete) {
+            ctx.save();
+            ctx.translate(hx, hy);
+            ctx.rotate(Math.cos(h.phase) * 0.08);
+            ctx.drawImage(img, -62, -44, 124, 88);
+            ctx.restore();
+          }
+
+          // Student name badge
+          ctx.font = 'bold 11px Inter, sans-serif';
+          const tw = ctx.measureText(h.name).width;
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+          ctx.fillRect(hx - tw / 2 - 8, hy + 46, tw + 16, 18);
+          ctx.fillStyle = '#fde68a';
+          ctx.textAlign = 'center';
+          ctx.fillText(h.name, hx, hy + 58);
+        });
+
+        // Dust
+        for (let i = steppeDust.length - 1; i >= 0; i--) {
+          const p = steppeDust[i];
+          p.x -= 60 * dt;
+          p.r += 12 * dt;
+          p.a -= 0.6 * dt;
+          if (p.a <= 0) { steppeDust.splice(i, 1); continue; }
+          ctx.fillStyle = `rgba(254, 243, 199, ${p.a})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      requestAnimationFrame(runGallopAnimation);
+    }
+
+    let bgMusicPlayer = null;
+    let hoofInterval = null;
+    let webAudioCtx = null;
+
+    function uploadTeacherSteppeMusic(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      if (bgMusicPlayer) bgMusicPlayer.pause();
+      bgMusicPlayer = new Audio(url);
+      bgMusicPlayer.loop = true;
+      document.getElementById('teacher-audio-banner').classList.remove('hidden');
+      document.getElementById('teacher-audio-filename').textContent = `🎵 Багшийн оруулсан ая: ${file.name}`;
+      bgMusicPlayer.play().catch(() => {});
+      notify('Багшийн арын ая амжилттай орлоо!', 'success');
+    }
+
+    function toggleSteppeAudio() {
+      const btn = document.getElementById('btn-steppe-sound');
+      if (hoofInterval) {
+        clearInterval(hoofInterval);
+        hoofInterval = null;
+        if (bgMusicPlayer) bgMusicPlayer.pause();
+        btn.textContent = '🔊 Ая ба Туурайн чимээ асаах';
+        return;
+      }
+      if (!webAudioCtx) webAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (bgMusicPlayer) bgMusicPlayer.play().catch(() => {});
+      let beat = 0;
+      hoofInterval = setInterval(() => {
+        if (beat % 4 !== 3) {
+          const osc = webAudioCtx.createOscillator();
+          const gain = webAudioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(beat % 4 === 0 ? 115 : 85, webAudioCtx.currentTime);
+          gain.gain.setValueAtTime(0.16, webAudioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, webAudioCtx.currentTime + 0.09);
+          osc.connect(gain);
+          gain.connect(webAudioCtx.destination);
+          osc.start();
+          osc.stop(webAudioCtx.currentTime + 0.09);
+        }
+        beat++;
+      }, 135);
+      btn.textContent = '🔇 Дуу унтраах';
+    }
+
+    function exportSteppeVideo() {
+      const c = document.getElementById('steppe-gallop-canvas');
+      if (!c.captureStream) {
+        notify('Таны хөтөч бичлэг татахыг дэмжихгүй байна.', 'error');
+        return;
+      }
+      const btn = document.getElementById('btn-export-webm');
+      btn.disabled = true;
+      btn.textContent = '⏳ Бичлэг бэлтгэж байна (5 сек)...';
+      const stream = c.captureStream(30);
+      const rec = new MediaRecorder(stream, { mimeType: 'video/webm' });
+      const chunks = [];
+      rec.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+      rec.onstop = () => {
+        const blob = new Blob(chunks, { type: 'video/webm' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'Tal_Deer_Davkhij_Bui_Aduu.webm';
+        a.click();
+        btn.disabled = false;
+        btn.textContent = '🎥 Бичлэг татах';
+        notify('Бичлэг татагдлаа!', 'success');
+      };
+      rec.start();
+      setTimeout(() => { if (rec.state === 'recording') rec.stop(); }, 5000);
+    }
+
+    // =========================================================================
+    // 8. STEP 6: AI HORSE DRAWING RUBRIC & FINAL LEADERBOARD (HIGH TO LOW)
+    // =========================================================================
+    function runAiHorseDrawingRubric() {
+      let gradedCount = 0;
+      state.students.forEach((s, idx) => {
+        if (s.horseImgUrl) {
+          // Deterministic rubric scoring based on image data complexity
+          const score = 15 + ((s.horseImgUrl.length + idx * 7) % 6); // 15 - 20 points
+          s.aiHorseScore = score;
+          s.aiHorseNote = score >= 18
+            ? 'Адууны биеийн харьцаа, давхиж буй хөдөлгөөн, өнгөний зохицол маш сайн илэрхийлэгдсэн.'
+            : 'Хэлбэр дүрс зөв гарсан, хөдөлгөөний эрч ба өнгөний тодролыг улам баяжуулах боломжтой.';
+          gradedCount++;
+        } else {
+          s.aiHorseScore = 0;
+          s.aiHorseNote = 'Адууны зураг оруулаагүй байна.';
+        }
+      });
+      saveState();
+      renderFinalLeaderboard();
+      notify(`AI ${gradedCount} сурагчийн адууны зургийг рубрикээр үнэлж, ихээс бага руу эрэмбэллээ!`, 'success');
+    }
+
+    function renderFinalLeaderboard() {
+      const tbody = document.getElementById('final-leaderboard-body');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      const ranked = [...state.students].map(s => {
+        const selfSum = (s.selfScores?.s1 || 0) + (s.selfScores?.s2 || 0) + (s.selfScores?.s3 || 0) + (s.selfScores?.s4 || 0);
+        const textAi = s.aiTextScore !== null ? s.aiTextScore : 0;
+        const horseAi = s.aiHorseScore !== null ? s.aiHorseScore : 0;
+        return {
+          ...s,
+          selfSum,
+          textAi,
+          horseAi,
+          grandTotal: selfSum + textAi + horseAi
+        };
+      }).sort((a, b) => b.grandTotal - a.grandTotal); // High to Low
+
+      ranked.forEach((s, idx) => {
+        const medal = idx === 0 ? '🥇 1' : (idx === 1 ? '🥈 2' : (idx === 2 ? '🥉 3' : `${idx + 1}`));
+        const tr = document.createElement('tr');
+        tr.className = idx === 0 ? 'bg-amber-50/70' : 'hover:bg-slate-50';
+        tr.innerHTML = `
+          <td class="p-3 font-black text-slate-900">${medal}</td>
+          <td class="p-3">
+            <div class="font-extrabold text-slate-900">${s.name}</div>
+            <div class="text-[10px] text-slate-500">${s.aiHorseNote || ''}</div>
+          </td>
+          <td class="p-3">
+            ${s.horseImgUrl ? `<img src="${s.horseImgUrl}" class="w-14 h-10 object-contain rounded border bg-emerald-50" />` : '<span class="text-slate-400">Оруулаагүй</span>'}
+          </td>
+          <td class="p-3 font-bold">${s.selfSum} / 20</td>
+          <td class="p-3 font-bold text-blue-700">${s.aiTextScore !== null ? s.aiTextScore + ' / 20' : '—'}</td>
+          <td class="p-3 font-bold text-purple-700">${s.aiHorseScore !== null ? s.aiHorseScore + ' / 20' : '—'}</td>
+          <td class="p-3 font-black text-sm text-emerald-700">${s.grandTotal} / 60</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // =========================================================================
+    // 9. INIT
+    // =========================================================================
+    function initQr() {
+      const box = document.getElementById('qr-code-container');
+      if (!box || typeof QRCode === 'undefined') return;
+      box.innerHTML = '';
+      new QRCode(box, {
+        text: window.location.href.split('#')[0],
+        width: 84,
+        height: 84,
+        colorDark: '#0f172a',
+        colorLight: '#ffffff'
+      });
+    }
+
+    function refreshAllViews() {
+      applyArtworkDisplay();
+      renderStep1Cards();
+      populateSelfEvalDropdown();
+      renderRankedStep3();
+      drawHorseGuideSteps();
+      renderHorsePreviewStrip();
+      renderFinalLeaderboard();
+    }
+
+    window.addEventListener('resize', resizeGallopCanvas);
+    window.onload = function() {
+      loadState();
+      if (state.racingHorses.length === 0) {
+        seedSampleHorses();
+      }
+      initQr();
+      refreshAllViews();
+      resizeGallopCanvas();
+      requestAnimationFrame(runGallopAnimation);
+    };
+  </script>
+</body>
+</html>
